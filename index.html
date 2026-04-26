@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>戰鬥陀螺 X 攻略站</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap');
+
+:root {
+  --ca: #1D9E75; --cal: #E1F5EE; --cad: #085041;
+  --cg: #BA7517; --cgl: #FAEEDA;
+  --cr: #D85A30; --crl: #FAECE7;
+  --cb: #185FA5; --cbl: #E6F1FB;
+  --bg: #0D0D0D; --bg2: #161616; --bg3: #1E1E1E;
+  --border: rgba(255,255,255,0.08);
+  --text: #F0F0F0; --text2: #909090; --text3: #555;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* NAV */
+.topbar {
+  display: flex; gap: 2px; padding: 10px 12px; background: var(--bg2);
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 100;
+}
+.nb {
+  background: transparent; border: 1px solid transparent;
+  border-radius: 6px; padding: 6px 13px; font-size: 12px; font-weight: 500;
+  cursor: pointer; color: var(--text2); font-family: inherit; transition: all .15s;
+}
+.nb.active { background: rgba(29,158,117,.15); border-color: rgba(29,158,117,.4); color: var(--ca); }
+.nb:hover:not(.active) { background: var(--bg3); color: var(--text); }
+
+.wrap { padding: 16px 14px 40px; max-width: 900px; margin: 0 auto; }
+.pg { display: none; } .pg.active { display: block; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #041E17 0%, #083D29 50%, #0F6E50 100%);
+  border: 1px solid rgba(29,158,117,.25); border-radius: 14px;
+  padding: 28px 22px; margin-bottom: 20px; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: 'BEY'; font-family: 'Rajdhani', sans-serif; font-size: 120px; font-weight: 700;
+  position: absolute; right: -10px; top: -20px; color: rgba(29,158,117,.06); line-height: 1;
+  pointer-events: none;
+}
+.hero h1 { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px; letter-spacing: .5px; }
+.hero p { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.7; }
+.hero-tags { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.hero-tag { background: rgba(29,158,117,.2); border: 1px solid rgba(29,158,117,.35); color: #5DCEA3; font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+
+/* SECTION */
+.sec-title { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+/* GRID */
+.g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px,1fr)); gap: 8px; margin-bottom: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 8px; margin-bottom: 16px; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 14px; cursor: pointer; transition: all .15s;
+}
+.card:hover { border-color: rgba(29,158,117,.4); background: rgba(29,158,117,.06); }
+.card-icon { font-size: 20px; margin-bottom: 8px; }
+.card-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.card-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* BOXES */
+.ib { background: rgba(29,158,117,.1); border: 1px solid rgba(29,158,117,.25); border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; color: #5DCEA3; line-height: 1.6; }
+.wb { background: rgba(186,117,23,.1); border: 1px solid rgba(186,117,23,.25); border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; color: #D4973B; line-height: 1.6; }
+.rb { background: rgba(216,90,48,.1); border: 1px solid rgba(216,90,48,.25); border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; color: #E07A56; line-height: 1.6; }
+
+/* STAT ROW */
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+.stat-num { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; color: var(--ca); }
+.stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); font-family: inherit; transition: all .15s; }
+.tab.active { background: rgba(29,158,117,.15); border-color: rgba(29,158,117,.4); color: var(--ca); }
+.tabpg { display: none; } .tabpg.active { display: block; }
+
+/* FILTER */
+.filter-row { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+.fbt { background: var(--bg3); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 500; cursor: pointer; color: var(--text2); font-family: inherit; transition: all .15s; }
+.fbt.active { background: rgba(29,158,117,.15); border-color: rgba(29,158,117,.4); color: var(--ca); }
+
+/* BLADE DB */
+.blade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 7px; margin-bottom: 12px; }
+.blade-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; transition: border-color .15s; }
+.blade-card:hover { border-color: var(--border); }
+.blade-code { font-size: 10px; color: var(--ca); font-weight: 700; margin-bottom: 2px; }
+.blade-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; color: var(--text); }
+.blade-parts { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.blade-note { font-size: 10px; color: #5DCEA3; margin-bottom: 3px; }
+.blade-type { font-size: 10px; padding: 2px 6px; border-radius: 999px; display: inline-block; }
+.ta { background: rgba(216,90,48,.2); color: #E07A56; }
+.td { background: rgba(29,158,117,.2); color: #5DCEA3; }
+.tbl { background: rgba(186,117,23,.2); color: #D4973B; }
+
+/* BIT PILLS */
+.bit-section { margin-bottom: 16px; }
+.bit-label { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.bit-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.bit-pill { display: flex; align-items: center; gap: 5px; background: var(--bg2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 11px; color: var(--text); }
+.bit-badge { font-size: 10px; font-weight: 700; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* RATCHET GRID */
+.ratchet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap: 6px; margin-bottom: 12px; }
+.ratchet-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+.ratchet-code { font-size: 10px; color: var(--ca); font-weight: 700; margin-bottom: 2px; }
+.ratchet-name { font-size: 13px; font-weight: 700; }
+.ratchet-detail { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* TABLE */
+.ctbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+.ctbl th { text-align: left; padding: 8px 10px; background: var(--bg3); color: var(--text2); font-weight: 700; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.ctbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.ctbl tr:last-child td { border-bottom: none; }
+.ctbl tr:hover td { background: rgba(255,255,255,.02); }
+
+/* TIER */
+.tier-section { margin-bottom: 14px; }
+.tier-label { display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.tier-list { display: flex; flex-direction: column; gap: 5px; }
+.tier-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; display: flex; align-items: flex-start; gap: 10px; }
+.tier-icon { font-size: 18px; flex-shrink: 0; }
+.tier-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.tier-note { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* BUY */
+.buy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.buy-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.buy-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.buy-tags { display: flex; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+.buy-tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+.buy-tip { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* YT */
+.yt-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.yt-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; display: flex; align-items: center; gap: 10px; }
+.yt-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(216,90,48,.2); color: #E07A56; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.yt-name { font-size: 13px; font-weight: 700; }
+.yt-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* PACKS */
+.pack-section { margin-bottom: 16px; }
+.pack-header { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px 8px 0 0; padding: 10px 14px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.pack-body { border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; overflow: hidden; }
+.pack-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 12px; transition: background .1s; }
+.pack-row:last-child { border-bottom: none; }
+.pack-row:hover { background: rgba(255,255,255,.02); }
+.pack-num { font-size: 10px; color: var(--ca); font-weight: 700; min-width: 30px; }
+.pack-star { margin-left: auto; font-size: 11px; color: #D4973B; background: rgba(186,117,23,.15); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input { width: 100%; padding: 11px 16px 11px 40px; font-size: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; transition: border-color .15s; }
+.search-wrap input:focus { outline: none; border-color: rgba(29,158,117,.5); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+.dropdown { background: var(--bg2); border: 1px solid rgba(29,158,117,.3); border-radius: 10px; max-height: 300px; overflow-y: auto; display: none; margin-top: -4px; margin-bottom: 12px; }
+.dropdown.show { display: block; }
+.dd-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background .1s; }
+.dd-item:last-child { border-bottom: none; }
+.dd-item:hover { background: rgba(29,158,117,.08); }
+.dd-name { font-size: 13px; font-weight: 700; }
+.dd-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.dd-code { font-size: 11px; color: var(--ca); float: right; font-weight: 700; }
+
+/* PREVIEW */
+.preview-card { background: var(--bg2); border: 1px solid rgba(29,158,117,.4); border-radius: 12px; padding: 16px; margin-bottom: 14px; display: none; }
+.preview-card.show { display: block; }
+.preview-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.preview-name { font-size: 16px; font-weight: 700; }
+.preview-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.preview-cell { text-align: center; background: var(--bg3); border-radius: 8px; padding: 10px; }
+.preview-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.preview-val { font-size: 14px; font-weight: 700; }
+
+/* TEAM */
+.team-empty { background: var(--bg2); border: 1px dashed var(--border); border-radius: 10px; padding: 2.5rem; text-align: center; color: var(--text2); font-size: 14px; margin-bottom: 12px; }
+.team-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 7px; display: flex; align-items: center; gap: 12px; transition: border-color .15s; }
+.team-item:hover { border-color: rgba(29,158,117,.3); }
+.team-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.team-info { flex: 1; min-width: 0; }
+.team-name { font-size: 14px; font-weight: 700; }
+.team-parts { font-size: 11px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
+.del-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 4px; font-size: 16px; transition: color .15s; }
+.del-btn:hover { color: var(--cr); }
+
+/* BUTTONS */
+.btn-main { background: var(--ca); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; font-family: inherit; margin-top: 12px; transition: opacity .15s; }
+.btn-main:hover { opacity: .85; }
+.btn-main:disabled { opacity: .35; cursor: not-allowed; }
+
+/* SCORE CARDS */
+.score-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 14px; }
+.score-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.score-pts { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; }
+.score-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.score-desc { font-size: 11px; color: var(--text2); }
+
+/* TYPE CARDS */
+.type-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 14px; }
+.type-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.type-pill { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; margin-bottom: 7px; }
+.type-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* LAUNCHER */
+.launcher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.launcher-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.launcher-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.point { font-size: 11px; margin-bottom: 3px; }
+.point.pro { color: #5DCEA3; }
+.point.con { color: #E07A56; }
+
+/* CONTEST */
+.contest-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.contest-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; display: flex; gap: 10px; }
+.contest-icon { font-size: 18px; flex-shrink: 0; }
+.contest-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.contest-note { font-size: 11px; color: var(--text2); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="nb active" onclick="go('home')">🏠 首頁</button>
+  <button class="nb" onclick="go('basics')">🌱 新手入門</button>
+  <button class="nb" onclick="go('buy')">🛒 購買指南</button>
+  <button class="nb" onclick="go('parts')">⚙️ 零件資料庫</button>
+  <button class="nb" onclick="go('packs')">🎰 抽包資訊</button>
+  <button class="nb" onclick="go('myteam')">⭐ 我的陀螺</button>
+</div>
+
+<div class="wrap">
+
+<!-- HOME -->
+<div id="page-home" class="pg active">
+  <div class="hero">
+    <h1>戰鬥陀螺 X 攻略站</h1>
+    <p>新手入門・購買指南・抽包完整內容・零件資料庫・我的陀螺戰隊<br>
+    資料來源：Funbox官網・台灣維基百科・HackMD・巴哈姆特・森森・宏富</p>
+    <div class="hero-tags">
+      <span class="hero-tag">Beyblade X</span>
+      <span class="hero-tag">2026 完整版</span>
+      <span class="hero-tag">✅ 六重驗證</span>
+    </div>
+  </div>
+
+  <div class="sec-title">快速導覽</div>
+  <div class="g2">
+    <div class="card" onclick="go('basics')"><div class="card-icon">🌱</div><div class="card-title">新手入門</div><div class="card-desc">規則・得分・發射器・比賽準備</div></div>
+    <div class="card" onclick="go('buy')"><div class="card-icon">🛒</div><div class="card-title">購買指南</div><div class="card-desc">TIER推薦・管道・配置・YouTuber</div></div>
+    <div class="card" onclick="go('parts')"><div class="card-icon">⚙️</div><div class="card-title">零件資料庫</div><div class="card-desc">全系列刀刃・軸心・固鎖輪盤</div></div>
+    <div class="card" onclick="go('packs')"><div class="card-icon">🎰</div><div class="card-title">抽包資訊</div><div class="card-desc">各期抽包完整內容・籤王標示</div></div>
+    <div class="card" onclick="go('myteam')"><div class="card-icon">⭐</div><div class="card-title">我的陀螺</div><div class="card-desc">搜尋型號，建立你的陀螺戰隊</div></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">58+</div><div class="stat-lbl">款陀螺</div></div>
+    <div class="stat-card"><div class="stat-num">42+</div><div class="stat-lbl">款軸心</div></div>
+    <div class="stat-card"><div class="stat-num">10</div><div class="stat-lbl">期抽包</div></div>
+  </div>
+
+  <div class="rb">🔥 御三家必買：<strong>UX-15 鮫鯊狂鱗 · UX-03 魔導神杖 · BX-23 鳳凰飛翼</strong></div>
+  <div class="wb">⚠️ 台灣陀螺荒嚴重，建議養成預購習慣！CX-16 上架 10 分鐘售完，BX-48 無預警半夜上架不到一早上掃空</div>
+  <div class="ib">✅ 中文名稱已六重交叉驗證：Funbox官網・台灣維基百科・HackMD・巴哈姆特・森森玩具・宏富玩具</div>
+</div>
+
+<!-- BASICS -->
+<div id="page-basics" class="pg">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('basics','rules',this)">比賽規則</button>
+    <button class="tab" onclick="showTab('basics','types',this)">陀螺類型</button>
+    <button class="tab" onclick="showTab('basics','launcher',this)">發射器</button>
+    <button class="tab" onclick="showTab('basics','contest',this)">比賽準備</button>
+  </div>
+
+  <div id="basics-rules" class="tabpg active">
+    <div class="ib">🎯 每顆陀螺由三零件組成：刀刃(Blade)・固鎖輪盤(Ratchet)・軸心(Bit)，可自由替換改造。<br>賽場為 Xtreme Stadium，中央有 X Line 軌道，陀螺碰到可觸發 X-DASH 極限加速衝擊。</div>
+    <div class="sec-title">得分方式（5分先勝制）</div>
+    <div class="score-grid">
+      <div class="score-card"><div class="score-pts" style="color:var(--ca)">3分</div><div class="score-name">⚡ Xtreme Finish</div><div class="score-desc">從 X Line 洞口飛出 → 最高得分！</div></div>
+      <div class="score-card"><div class="score-pts" style="color:var(--cr)">2分</div><div class="score-name">💥 Burst Finish</div><div class="score-desc">打爆對手陀螺</div></div>
+      <div class="score-card"><div class="score-pts" style="color:var(--cb)">2分</div><div class="score-name">🏟️ Over Finish</div><div class="score-desc">打出場外</div></div>
+      <div class="score-card"><div class="score-pts" style="color:var(--cg)">1分</div><div class="score-name">🌀 Spin Finish</div><div class="score-desc">對手停轉</div></div>
+    </div>
+    <div class="wb">💡 攻擊型目標 Xtreme Finish（3分）效率最高。持久型每局得 1 分但穩定，需靠局數累積。</div>
+  </div>
+
+  <div id="basics-types" class="tabpg">
+    <div class="type-grid">
+      <div class="type-card"><span class="type-pill" style="background:rgba(216,90,48,.2);color:#E07A56">⚔️ 攻擊型</span><div class="type-desc">主動撞擊，目標 Xtreme/Burst。高分高風險，技術門檻高，初期容易 Burst 自己。</div></div>
+      <div class="type-card"><span class="type-pill" style="background:rgba(29,158,117,.2);color:#5DCEA3">🛡️ 持久型 Stamina</span><div class="type-desc">等對手停轉得 Spin Finish 1 分。穩定但慢，需打多局累積至 5 分。</div></div>
+      <div class="type-card"><span class="type-pill" style="background:rgba(186,117,23,.2);color:#D4973B">⚖️ 平衡型 Balance</span><div class="type-desc">攻防兼備，靈活應對，新手容易上手。</div></div>
+      <div class="type-card"><span class="type-pill" style="background:rgba(24,95,165,.2);color:#5B9BDF">🛡️ 防禦型 Defense</span><div class="type-desc">吸收衝擊，穩定旋轉。重型刀刃配低重心軸，抗打擊力強。</div></div>
+    </div>
+  </div>
+
+  <div id="basics-launcher" class="tabpg">
+    <div class="launcher-grid">
+      <div class="launcher-card">
+        <div class="launcher-title">🔧 拉條式 Winder</div>
+        <div class="point pro">✓ 新手首選，穩定易上手</div>
+        <div class="point pro">✓ 陀螺不易亂飛、角度易控</div>
+        <div class="point pro">✓ 失誤率低</div>
+        <div class="point con">✗ 轉速上限低</div>
+        <div class="point con">✗ 爆發力不如拉繩</div>
+      </div>
+      <div class="launcher-card">
+        <div class="launcher-title">⚡ 拉繩式 String</div>
+        <div class="point pro">✓ 最高轉速，效率最佳</div>
+        <div class="point pro">✓ 可做斜射等進階技術</div>
+        <div class="point con">✗ 需大量練習</div>
+        <div class="point con">✗ 容易偏移，失誤率高</div>
+      </div>
+    </div>
+    <div class="ib">💡 建議新手從拉條式開始，掌握角度節奏後再換拉繩式。UX-17 隕星龍騎士附左旋拉條發射器。</div>
+    <div class="wb">🎮 BX-47：左旋拉繩發射器（紅色版），左旋陀螺玩家必備</div>
+  </div>
+
+  <div id="basics-contest" class="tabpg">
+    <div class="ib">🏟️ 台灣官方比賽在 FUNBOX 指定 G3 店家舉辦，通常 16～36 人，採 Deck System（3顆卡牌制）</div>
+    <div class="contest-list">
+      <div class="contest-item"><div class="contest-icon">🌀</div><div><div class="contest-name">必備：3顆陀螺 + 三格收納盒</div><div class="contest-note">Deck System 需攜帶 3 顆陀螺，放入可隔三格的收納盒（BX-12 或自製）。BX-25/43 官方收納包可收 8 顆陀螺+6 個軸心。</div></div></div>
+      <div class="contest-item"><div class="contest-icon">📡</div><div><div class="contest-name">建議：BX-09 通行證（買台版！）</div><div class="contest-note">搭配 APP 可測發射轉速、累積點數、開通 PASS 加成。台版 APP 無法開通日版通行證 PASS，少送點數加成。</div></div></div>
+      <div class="contest-item"><div class="contest-icon">🌍</div><div><div class="contest-name">重要：只能用亞規陀螺</div><div class="contest-note">台灣官方正式比賽只允許亞規（日・韓・泰・台港澳）；美規（Hasbro版）不可上場。</div></div></div>
+      <div class="contest-item"><div class="contest-icon">📱</div><div><div class="contest-name">QR Code 確認方式</div><div class="contest-note">台版陀螺 QR 旁有小「A」字（Asia）才能掃進台灣 APP；日版無 A 字只能掃日版 App。</div></div></div>
+      <div class="contest-item"><div class="contest-icon">⚖️</div><div><div class="contest-name">陀螺重量策略</div><div class="contest-note">帝王威能 CX-11 等重型攻擊陀螺約 55g，利用迴旋抵銷重量優勢。輕型陀螺靠速度與機動取勝。</div></div></div>
+    </div>
+    <div class="wb">📺 推薦 YouTuber：阿土（G2冠軍）・孔丘維辰（零件排行）・白神Shiro（多元資訊）・彼得豬（70萬訂閱）</div>
+  </div>
+</div>
+
+<!-- BUY -->
+<div id="page-buy" class="pg">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('buy','tier',this)">TIER 推薦</button>
+    <button class="tab" onclick="showTab('buy','where',this)">購買管道</button>
+    <button class="tab" onclick="showTab('buy','combos',this)">推薦配置</button>
+    <button class="tab" onclick="showTab('buy','yt',this)">YouTuber</button>
+  </div>
+
+  <div id="buy-tier" class="tabpg active">
+    <div class="ib">📋 分級參考巴哈姆特 2026 版指南（血色Arios）+ 社群實戰回饋，個人意見僅供參考！</div>
+    <div class="tier-section">
+      <div class="tier-label" style="background:rgba(255,215,0,.15);color:#FFD700">⚡ TIER 0・必買</div>
+      <div class="tier-list">
+        <div class="tier-item"><div class="tier-icon">🏟️</div><div><div class="tier-name">戰鬥盤（最優先！）</div><div class="tier-note">CX-16入門盤組・UX-04衝擊對戰組（超稀有，含神杖+爆刃）・BX-46無限衝擊對戰組（含無限盤+蒼穹龍神+猛爆山羊+兩個發射器）</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🦈</div><div><div class="tier-name">UX-15 鮫鯊狂鱗</div><div class="tier-note">鯊魚/暴龍上蓋・1-70・3-60・L/UF軸。御三家首位，原裝可上場</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🪄</div><div><div class="tier-name">UX-03 魔導神杖</div><div class="tier-note">神杖上蓋 5-70 DB。御三家第二位，持久最強</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🦅</div><div><div class="tier-name">BX-23 鳳凰飛翼</div><div class="tier-note">鳳凰上蓋・9-60・GF・右旋旋風發射器。御三家第三位，建議換 R/LR 軸</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🐉</div><div><div class="tier-name">UX-17 隕星龍騎士</div><div class="tier-note">隕星上蓋・3-70・J橡膠軸・左旋拉條發射器。J橡膠左旋強力</div></div></div>
+        <div class="tier-item"><div class="tier-icon">👑</div><div><div class="tier-name">CX-13 龍王閃擊</div><div class="tier-note">龍王上蓋・BK 1-50・I橡膠軸。重型攻擊，I軸攻擊強但持久差</div></div></div>
+        <div class="tier-item"><div class="tier-icon">⚡</div><div><div class="tier-name">UX-11 衝擊龍神</div><div class="tier-note">9-60・LR橡膠軸・右旋旋風發射器。LR橡膠攻擊強力</div></div></div>
+      </div>
+    </div>
+    <div class="tier-section">
+      <div class="tier-label" style="background:rgba(29,158,117,.15);color:var(--ca)">✅ TIER 1・優先考慮</div>
+      <div class="tier-list">
+        <div class="tier-item"><div class="tier-icon">🐺</div><div><div class="tier-name">UX-08 霜輝銀狼</div><div class="tier-note">3-80 FB。持久型核心，建議換 3-60 固鎖</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🛡️</div><div><div class="tier-name">UX-10 騎士圓甲改造套組</div><div class="tier-note">騎士/暴龍上蓋・7-70・1-60・P/B/R軸。含多個熱門零件，CP值極高</div></div></div>
+        <div class="tier-item"><div class="tier-icon">👑</div><div><div class="tier-name">CX-11 帝王威能組</div><div class="tier-note">帝王紋章・H輔助戰刃・石頭人上蓋・5-60・FB軸。G2冠軍配置零件來源</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🔨</div><div><div class="tier-name">UX-02 惡魔戰槌</div><div class="tier-note">3-70・H軸。H軸唯一正規來源</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🐎</div><div><div class="tier-name">CX-07 天馬爆擊</div><div class="tier-note">爆擊上蓋・ATr・Tr橡膠軸。重型攻擊</div></div></div>
+        <div class="tier-item"><div class="tier-icon">⏰</div><div><div class="tier-name">UX-16 時鐘幻象</div><div class="tier-note">時鐘上蓋・9-65・B軸。搭配 CX-02 魔導至尊 LO 軸持久超強</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🏰</div><div><div class="tier-name">CX-14 騎士堡壘</div><div class="tier-note">GV 8-70・UN軸。8-70 熱門輪盤來源</div></div></div>
+        <div class="tier-item"><div class="tier-icon">😈</div><div><div class="tier-name">CX-15 邪神狂怒</div><div class="tier-note">FE 4-55・Y軸</div></div></div>
+      </div>
+    </div>
+    <div class="tier-section">
+      <div class="tier-label" style="background:rgba(186,117,23,.15);color:var(--cg)">💰 TIER 2・有閒錢可考慮</div>
+      <div class="tier-list">
+        <div class="tier-item"><div class="tier-icon">🦁</div><div><div class="tier-name">UX-06 雄獅巔峰</div><div class="tier-note">7-60 GN。熱門 7-60 輪盤重點來源</div></div></div>
+        <div class="tier-item"><div class="tier-icon">⚔️</div><div><div class="tier-name">UX-09 武士星劍</div><div class="tier-note">2-70・L軸・劍型發射器</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🪄</div><div><div class="tier-name">CX-02 魔導至尊</div><div class="tier-note">R4-55・LO軸。搭配時鐘上蓋（UX-16）持久超強</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🎰</div><div><div class="tier-name">BX-35 抽包（神包！）</div><div class="tier-note">綠神杖 1-60 R軸・藍鳳凰 5-80 H軸・紫王蛇 5-70 D軸</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🎰</div><div><div class="tier-name">CX-05 惡魔獵魂 Vol.6</div><div class="tier-note">K橡膠軸唯一正規來源・7-60 輪盤</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🎰</div><div><div class="tier-name">BX-48 豪華抽包 Vol.9</div><div class="tier-note">黑龍騎士上蓋・藍鮫鯊 4-70 E軸・7-60 S輪盤，最緊 E 軸來源</div></div></div>
+        <div class="tier-item"><div class="tier-icon">🎰</div><div><div class="tier-name">CX-17 獨角獸三角 Vol.10（最新）</div><div class="tier-note">全新 GU 軸・2026年最新抽包</div></div></div>
+      </div>
+    </div>
+    <div class="wb">📦 其他配件：BX-25/43 官方收納包（收8顆陀螺+6軸心）・UX-00 空力天馬・BX-47 左旋拉繩發射器（紅）</div>
+  </div>
+
+  <div id="buy-where" class="tabpg">
+    <div class="rb">⚠️ 台灣陀螺荒實況：CX-16上架10分鐘售完・BX-48無預警半夜在全家上架不到一早上掃空・清明連假有人半夜10點就排隊！</div>
+    <div class="buy-grid">
+      <div class="buy-card"><div class="buy-title">🏪 FUNBOX 官網</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(29,158,117,.2);color:#5DCEA3">正常售價</span><span class="buy-tag" style="background:rgba(186,117,23,.2);color:#D4973B">紅利點數</span></div><div class="buy-tip">最推薦！有點數折扣。現貨幾乎售完，往後全靠預購，新品一開放就立刻訂。</div></div>
+      <div class="buy-card"><div class="buy-title">🏬 實體玩具店</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(29,158,117,.2);color:#5DCEA3">8折售價</span><span class="buy-tag" style="background:rgba(216,90,48,.2);color:#E07A56">極難入手</span></div><div class="buy-tip">FUNBOX門市・玩具E哥・童無忌・亞細亞玩具。上架瞬間被掃光，架上只剩聯名款。</div></div>
+      <div class="buy-card"><div class="buy-title">📱 臉書社團</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(216,90,48,.2);color:#E07A56">可能超盤</span><span class="buy-tag" style="background:rgba(186,117,23,.2);color:#D4973B">品項最齊</span></div><div class="buy-tip">BEYBLADE大聯盟。品項最齊，多為競標，偶有退坑禮包佛心價。</div></div>
+      <div class="buy-card"><div class="buy-title">🌏 海外/代購</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(186,117,23,.2);color:#D4973B">正常~偏高</span></div><div class="buy-tip">Mercari・日韓泰代購。等待時間長，注意確認完整性（勿買斷頭/缺上蓋）。</div></div>
+      <div class="buy-card"><div class="buy-title">🛒 淘寶</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(216,90,48,.2);color:#E07A56">⚠️注意盜版</span></div><div class="buy-tip">找高評價、換算台幣合理的商家。正版確認：包裝上有 QR Code 可掃描。</div></div>
+      <div class="buy-card"><div class="buy-title">✅ 推薦信譽商家</div><div class="buy-tags"><span class="buy-tag" style="background:rgba(29,158,117,.2);color:#5DCEA3">推薦</span></div><div class="buy-tip">FUNBOX官網・森森玩具・童無忌・亞細亞玩具・宏富玩具。</div></div>
+    </div>
+    <div class="ib">💡 Starter（啟動套裝）含發射器，適合新手；Booster（強化組）只有陀螺，適合老玩家擴充陣容。</div>
+  </div>
+
+  <div id="buy-combos" class="tabpg">
+    <div class="ib">📋 整理自 HackMD 台灣社群（liangyutw）& 巴哈姆特討論串，效果因個人技術而異</div>
+    <table class="ctbl">
+      <tr><th style="width:25%">陀螺</th><th style="width:20%">Ratchet</th><th style="width:13%">Bit</th><th style="width:16%">類型</th><th>說明</th></tr>
+      <tr><td style="font-weight:700">帝王威能 CX-11</td><td>H 7-60</td><td>LR</td><td><span class="blade-type ta">攻擊</span></td><td>🏆 G2冠軍・約55g</td></tr>
+      <tr><td style="font-weight:700">帝王威能 CX-11</td><td>H 4-50</td><td>LR</td><td><span class="blade-type ta">攻擊</span></td><td>超低重心攻擊</td></tr>
+      <tr><td style="font-weight:700">銀狼狩獵 CX-10</td><td>W 7-60</td><td>H</td><td><span class="blade-type td">防禦</span></td><td>防禦力高</td></tr>
+      <tr><td style="font-weight:700">鮫鯊狂鱗 UX-15</td><td>4-50 / 1-60</td><td>K / LO</td><td><span class="blade-type ta">攻擊</span></td><td>御三家</td></tr>
+      <tr><td style="font-weight:700">魔導神杖 UX-03</td><td>1-60 / 3-60</td><td>B / FB</td><td><span class="blade-type td">持久</span></td><td>御三家</td></tr>
+      <tr><td style="font-weight:700">鳳凰飛翼 BX-23</td><td>9-60 / 7-60</td><td>GF / R / LR</td><td><span class="blade-type ta">攻擊</span></td><td>御三家</td></tr>
+      <tr><td style="font-weight:700">魔導至尊 CX-02</td><td>時鐘 4-55</td><td>LO</td><td><span class="blade-type td">持久</span></td><td>搭時鐘超強</td></tr>
+      <tr><td style="font-weight:700">霜輝銀狼 UX-08</td><td>3-60 / 9-60</td><td>FB / B</td><td><span class="blade-type td">持久</span></td><td>穩定持久</td></tr>
+      <tr><td style="font-weight:700">武士星劍 UX-09</td><td>7-70</td><td>T</td><td><span class="blade-type tbl">平衡</span></td><td>穩定打擊</td></tr>
+      <tr><td style="font-weight:700">天馬爆擊 CX-07</td><td>W 7-60</td><td>LR / H</td><td><span class="blade-type ta">攻擊</span></td><td>重型攻擊</td></tr>
+      <tr><td style="font-weight:700">衝擊龍神 UX-11</td><td>1-60 / 5-60</td><td>T / U</td><td><span class="blade-type tbl">平衡</span></td><td>LR橡膠</td></tr>
+      <tr><td style="font-weight:700">騎士圓甲 UX-10</td><td>3-60 / 7-70</td><td>R</td><td><span class="blade-type ta">攻擊</span></td><td>快速攻擊</td></tr>
+      <tr><td style="font-weight:700">蒼穹龍騎士 BX-34</td><td>5-60 / 7-60</td><td>E / L</td><td><span class="blade-type tbl">平衡</span></td><td>剋制神杖</td></tr>
+      <tr><td style="font-weight:700">龍王閃擊 CX-13</td><td>BK 1-50</td><td>I</td><td><span class="blade-type ta">攻擊</span></td><td>重型I橡膠</td></tr>
+      <tr><td style="font-weight:700">巨鯨怒濤 BX-36</td><td>5-60 / 1-60</td><td>F / L</td><td><span class="blade-type tbl">平衡</span></td><td>攻守兼備</td></tr>
+    </table>
+    <div class="wb">🥇 G2冠軍：帝王威能CX-11 + H 7-60 + LR，約55g，採拉桿式發射，迴旋抵銷能力強</div>
+  </div>
+
+  <div id="buy-yt" class="tabpg">
+    <div class="ib">📺 台灣社群推薦 YouTuber（來源：巴哈姆特社群 2026版指南）</div>
+    <div class="yt-list">
+      <div class="yt-item"><div class="yt-num">1</div><div class="yt-info"><div class="yt-name">阿土 🏆</div><div class="yt-desc">G2冠軍・第一手開箱・陀螺實測・購買推薦，本身是一線陀螺玩家，最具參考價值</div></div></div>
+      <div class="yt-item"><div class="yt-num">2</div><div class="yt-info"><div class="yt-name">孔丘維辰</div><div class="yt-desc">陀螺實測・零件排行・配置思路分析，深入研究零件搭配首選</div></div></div>
+      <div class="yt-item"><div class="yt-num">3</div><div class="yt-info"><div class="yt-name">白神 Shiro</div><div class="yt-desc">陀螺資訊・配置・實測・雜談，內容多元，適合全面了解</div></div></div>
+      <div class="yt-item"><div class="yt-num">4</div><div class="yt-info"><div class="yt-name">彼得豬</div><div class="yt-desc">訂閱人數 70萬+，爆裂世代活躍，X世代持續發布新品資訊與對戰影片</div></div></div>
+    </div>
+    <div class="wb">📱 同時推薦加入「BEYBLADE大聯盟」臉書社團，補貨消息第一手！</div>
+  </div>
+</div>
+
+<!-- PARTS -->
+<div id="page-parts" class="pg">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('parts','blades',this)">刀刃 Blades</button>
+    <button class="tab" onclick="showTab('parts','bits',this)">軸心 Bits</button>
+    <button class="tab" onclick="showTab('parts','ratchets',this)">固鎖輪盤</button>
+  </div>
+
+  <div id="parts-blades" class="tabpg active">
+    <div class="ib">✅ 名稱已六重交叉驗證：Funbox官網・台灣維基百科・HackMD・巴哈・森森・宏富</div>
+    <div class="filter-row">
+      <button class="fbt active" onclick="filterBlade('all',this)">全部</button>
+      <button class="fbt" onclick="filterBlade('BX',this)">BX 系列</button>
+      <button class="fbt" onclick="filterBlade('UX',this)">UX 系列</button>
+      <button class="fbt" onclick="filterBlade('CX',this)">CX 系列</button>
+    </div>
+    <div id="blade-list" class="blade-grid"></div>
+  </div>
+
+  <div id="parts-bits" class="tabpg">
+    <div class="ib">🔴 = 橡膠材質，攻擊力與抓地力特別強，是攻擊型核心零件</div>
+    <div class="bit-section">
+      <div class="bit-label" style="color:#E07A56">⚔️ 攻擊型</div>
+      <div class="bit-row">
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">F</span>Flat 平面</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">LF</span>Low Flat</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">GF</span>Gear Flat</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">FF</span>Free Flat</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">R</span>Rush</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">LR</span>Low Rush 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">GR</span>Gear Rush</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">A</span>Accel</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">UF</span>Under Flat 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">Tr</span>Turbo 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">K</span>Kick 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">TK</span>Trans Kick</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">J</span>Jolt 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">I</span>Ignition 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">RA</span>Rush Accel 🔴</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(216,90,48,.25);color:#E07A56">Q</span>Quick</div>
+      </div>
+    </div>
+    <div class="bit-section">
+      <div class="bit-label" style="color:#5DCEA3">🛡️ 持久/防禦型</div>
+      <div class="bit-row">
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">B</span>Ball</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">GB</span>Gear Ball</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">FB</span>Free Ball</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">N</span>Needle</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">HN</span>High Needle</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">GN</span>Gear Needle</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">MN</span>Metal Needle</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">UN</span>Under Needle</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">O</span>Orb</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">LO</span>Low Orb</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">DB</span>Disk Ball</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">WB</span>Wall Ball</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">BS</span>Bound Spike</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">W</span>Wedge</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(29,158,117,.25);color:#5DCEA3">G</span>Glide</div>
+      </div>
+    </div>
+    <div class="bit-section">
+      <div class="bit-label" style="color:#D4973B">⚖️ 平衡型</div>
+      <div class="bit-row">
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">T</span>Taper</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">HT</span>High Taper</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">P</span>Point</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">GP</span>Gear Point</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">H</span>Hexa</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">S</span>Spike</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">U</span>Unite</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">C</span>Cyclone</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">E</span>Elevate</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">TP</span>Trans Point</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">L</span>Level</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">Z</span>Zap</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">M</span>Merge</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">V</span>Vortex</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">Op</span>Operate</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">D</span>Dot</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">Y</span>Yielding</div>
+        <div class="bit-pill"><span class="bit-badge" style="background:rgba(186,117,23,.25);color:#D4973B">GU</span>Gear Unite（新）</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="parts-ratchets" class="tabpg">
+    <div class="ib">命名規則：第一個數字=卡齒數，第二個數字=高度(mm)。例：3-60 = 3齒・高度6mm。⭐=熱門必備</div>
+    <div class="ratchet-grid" id="ratchet-list"></div>
+    <div class="wb">⭐ 最熱門輪盤：1-60・7-60・9-60・4-50・8-70，是各大推薦配置的核心零件</div>
+  </div>
+</div>
+
+<!-- PACKS -->
+<div id="page-packs" class="pg">
+  <div class="ib">📋 整理自 HackMD 台灣社群（liangyutw）。⭐=熱門必入手零件</div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 BX-35 抽包（神包！）</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>魔導神杖（黑） 4-70 T</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>蒼龍神劍（白） 3-60 FB</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>惡魔紅鐮（橙） 5-60 H</div></div>
+      <div class="pack-row"><div class="pack-num">04</div><div>魔導神杖（綠） 1-60 R</div><div class="pack-star">⭐ 1-60・R軸</div></div>
+      <div class="pack-row"><div class="pack-num">05</div><div>鳳凰飛翼（藍） 5-80 H</div><div class="pack-star">⭐ H軸</div></div>
+      <div class="pack-row"><div class="pack-num">06</div><div>王蛇鞭尾（紫） 5-70 D</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 BX-36 巨鯨怒濤隨機強化組</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>巨鯨怒濤（綠） 5-80 E</div><div class="pack-star">⭐ 籤王</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>巨鯨怒濤（黑） 4-70 HN</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>巨鯨怒濤（白） 3-80 GB</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 BX-39 飛龍庇護抽抽包</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>飛龍庇護（紅） 7-80 GP</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>飛龍庇護（黃） 5-70 O</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>飛龍庇護（綠） 3-60 D</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 UX-12 幽靈元魂抽抽包 Vol.5</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>幽靈元魂（紫） 0-80 GB</div><div class="pack-star">⭐ 籤王</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>幽靈元魂（綠） 4-60 H</div><div class="pack-star">⭐ 小籤王・H軸</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>忍者闇影（藍） 3-80 F</div></div>
+      <div class="pack-row"><div class="pack-num">04</div><div>雄獅獵爪（黃） 0-80 E</div><div class="pack-star">⭐ E軸</div></div>
+      <div class="pack-row"><div class="pack-num">05</div><div>鳳凰翔羽（黑） 2-60 N</div></div>
+      <div class="pack-row"><div class="pack-num">06</div><div>飛龍旋翼（紅） 0-80 C</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 CX-05 惡魔獵魂抽抽包 Vol.6</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>惡魔獵魂 T4-70 K</div><div class="pack-star">⭐ K橡膠軸唯一來源</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>戰犀獵魂 C4-55 D</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>惡魔至尊 T3-85 O</div></div>
+      <div class="pack-row"><div class="pack-num">04</div><div>雄獅獵爪（白） 9-80 K</div></div>
+      <div class="pack-row"><div class="pack-num">05</div><div>鳳凰尾翼（黑） 4-70 LF</div></div>
+      <div class="pack-row"><div class="pack-num">06</div><div>巨鯨怒濤（黃） 7-60 K</div><div class="pack-star">⭐ 7-60輪盤</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 CX-06 極狐九尾抽抽包</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>極狐九尾（白） J9-70 GR</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>極狐九尾（黑） J0-80 DB</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>極狐九尾（金） J2-60 U</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 CX-08 魔犬烈焰抽抽包 Vol.7</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">01</div><div>魔犬烈焰 W5-80 WB</div><div class="pack-star">⭐ W環</div></div>
+      <div class="pack-row"><div class="pack-num">02</div><div>巨鯨烈焰 M3-85 HT</div></div>
+      <div class="pack-row"><div class="pack-num">03</div><div>英仙魔犬 W1-60 F</div><div class="pack-star">⭐ 1-60輪盤</div></div>
+      <div class="pack-row"><div class="pack-num">04</div><div>蒼龍爆刃 5-80 MN</div></div>
+      <div class="pack-row"><div class="pack-num">05</div><div>玄冥戰甲 7-70 WB</div></div>
+      <div class="pack-row"><div class="pack-num">06</div><div>蒼穹龍騎士 4-55 WB</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 UX-18 古屍詛咒 Vol.8</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">UX01</div><div>古屍詛咒 7-55 W</div></div>
+      <div class="pack-row"><div class="pack-num">UX02</div><div>古屍詛咒 4-60 C</div></div>
+      <div class="pack-row"><div class="pack-num">CX03</div><div>天馬九尾 M3-85 W</div></div>
+      <div class="pack-row"><div class="pack-num">CX04</div><div>太陽勇氣 C9-70 TP</div></div>
+      <div class="pack-row"><div class="pack-num">BX05</div><div>蒼龍利刃 7-55 G</div></div>
+      <div class="pack-row"><div class="pack-num">BX06</div><div>皓戰白虎 4-80 LR</div><div class="pack-star">⭐ LR橡膠軸</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 BX-48 豪華版抽包 Vol.9</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">BX01</div><div>黑龍騎士（黑） 9-80 F</div></div>
+      <div class="pack-row"><div class="pack-num">UX02</div><div>藍鮫鯊鋒鰭 4-70 E</div><div class="pack-star">⭐ E軸・最緊</div></div>
+      <div class="pack-row"><div class="pack-num">UX03</div><div>黑猛獁獠牙 7-60 S</div><div class="pack-star">⭐ 7-60輪盤</div></div>
+      <div class="pack-row"><div class="pack-num">BX04</div><div>金惡魔紅鏈 3-85 GB</div></div>
+      <div class="pack-row"><div class="pack-num">UX05</div><div>紅蒼龍爆刃 2-80 Q</div></div>
+    </div>
+  </div>
+
+  <div class="pack-section">
+    <div class="pack-header">🎰 CX-17 獨角獸三角 Vol.10（最新・2026年）</div>
+    <div class="pack-body">
+      <div class="pack-row"><div class="pack-num">CX01</div><div>獨角獸三角（藍） PO 3-60 GU</div><div class="pack-star">⭐ 新 GU 軸</div></div>
+      <div class="pack-row"><div class="pack-num">CX02</div><div>獨角獸三角（粉） PO 1-80 GR</div></div>
+      <div class="pack-row"><div class="pack-num">UX03</div><div>武士星劍（紅） 9-65 LO</div></div>
+      <div class="pack-row"><div class="pack-num">UX04</div><div>惡魔戰槌（黃） 3-85 GU</div><div class="pack-star">⭐ GU軸</div></div>
+      <div class="pack-row"><div class="pack-num">BX05</div><div>暴龍霸擊（粉） 3-60 N</div></div>
+      <div class="pack-row"><div class="pack-num">BX06</div><div>赫燃天鳳（綠） 7-80 GU</div><div class="pack-star">⭐ 7-80輪盤・GU軸</div></div>
+    </div>
+  </div>
+
+  <div class="wb">⚠️ BX-31 抽包含最緊黑色 1-60 輪盤；各抽包藍色或特殊色通常為籤王</div>
+</div>
+
+<!-- MY TEAM -->
+<div id="page-myteam" class="pg">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="bey-search" placeholder="搜尋型號或名稱（UX-15、鮫鯊狂鱗、Shark、BX-23…）" oninput="searchBey(this.value)" autocomplete="off">
+  </div>
+  <div id="search-dd" class="dropdown"></div>
+
+  <div id="preview" class="preview-card">
+    <div class="preview-top">
+      <div class="preview-name" id="p-name"></div>
+      <span id="p-tbadge" class="blade-type"></span>
+    </div>
+    <div class="preview-grid">
+      <div class="preview-cell"><div class="preview-label">型號</div><div class="preview-val" id="p-code"></div></div>
+      <div class="preview-cell"><div class="preview-label">原廠 Ratchet</div><div class="preview-val" id="p-ratchet"></div></div>
+      <div class="preview-cell"><div class="preview-label">原廠 Bit</div><div class="preview-val" id="p-bit"></div></div>
+    </div>
+    <button class="btn-main" id="add-btn" onclick="addSelected()">+ 加入我的戰隊</button>
+  </div>
+
+  <div id="team-stats" style="display:none" class="stat-row">
+    <div class="stat-card"><div class="stat-num" id="tc">0</div><div class="stat-lbl">陀螺總數</div></div>
+    <div class="stat-card"><div class="stat-num" id="ac" style="color:var(--cr)">0</div><div class="stat-lbl">攻擊型</div></div>
+    <div class="stat-card"><div class="stat-num" id="dc" style="color:var(--ca)">0</div><div class="stat-lbl">防禦/持久</div></div>
+  </div>
+  <div id="bey-list"></div>
+  <div id="team-empty" class="team-empty"><div style="font-size:36px;margin-bottom:10px">🌀</div><div>搜尋陀螺名稱或型號，加入你的戰隊！</div></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+const DB=[
+  {code:'BX-01',en:'Dran Sword',zh:'蒼龍神劍',ratchet:'3-60',bit:'F',type:'atk',series:'BX'},
+  {code:'BX-02',en:'Hells Scythe',zh:'惡魔紅鐮',ratchet:'4-60',bit:'T',type:'bal',series:'BX'},
+  {code:'BX-03',en:'Wizard Arrow',zh:'魔導幻箭',ratchet:'4-80',bit:'B',type:'def',series:'BX'},
+  {code:'BX-04',en:'Knight Shield',zh:'騎士重盾',ratchet:'3-80',bit:'N',type:'def',series:'BX'},
+  {code:'BX-13',en:'Knight Lance',zh:'騎士長槍',ratchet:'4-80',bit:'HN',type:'atk',series:'BX'},
+  {code:'BX-14',en:'Shark Edge',zh:'鮫鯊鋒鰭',ratchet:'3-60',bit:'LF',type:'atk',series:'BX'},
+  {code:'BX-15',en:'Leon Claw',zh:'雄獅獵爪',ratchet:'5-60',bit:'P',type:'atk',series:'BX'},
+  {code:'BX-16',en:'Viper Tail',zh:'王蛇鞭尾',ratchet:'5-80',bit:'O',type:'bal',series:'BX'},
+  {code:'BX-19',en:'Rhino Horn',zh:'戰犀號角',ratchet:'3-80',bit:'S',type:'def',series:'BX'},
+  {code:'BX-20',en:'Dran Dagger',zh:'蒼龍利刃',ratchet:'4-60',bit:'R',type:'atk',series:'BX'},
+  {code:'BX-21',en:'Hells Chain',zh:'惡魔鎖鏈',ratchet:'5-60',bit:'HT',type:'atk',series:'BX'},
+  {code:'BX-23',en:'Phoenix Wing',zh:'鳳凰飛翼',ratchet:'9-60',bit:'GF',type:'atk',series:'BX'},
+  {code:'BX-24',en:'Wyvern Gale',zh:'飛龍旋翼',ratchet:'2-60',bit:'S',type:'atk',series:'BX'},
+  {code:'BX-26',en:'Unicorn Sting',zh:'獨角刺心',ratchet:'5-60',bit:'GP',type:'bal',series:'BX'},
+  {code:'BX-27',en:'Sphinx Cowl',zh:'幻神護甲',ratchet:'9-80',bit:'GN',type:'def',series:'BX'},
+  {code:'BX-33',en:'Weiss Tiger',zh:'皓戰猛虎',ratchet:'3-60',bit:'U',type:'bal',series:'BX'},
+  {code:'BX-34',en:'Cobalt Dragoon',zh:'蒼穹龍騎士',ratchet:'2-60',bit:'C',type:'atk',series:'BX'},
+  {code:'BX-35',en:'Black Shell',zh:'玄冥戰甲',ratchet:'4-60',bit:'Dot',type:'def',series:'BX'},
+  {code:'BX-36',en:'Whale Wave',zh:'巨鯨怒濤',ratchet:'5-80',bit:'E',type:'bal',series:'BX'},
+  {code:'BX-38',en:'Crimson Garuda',zh:'鳳凰尾翼',ratchet:'4-70',bit:'TP',type:'bal',series:'BX'},
+  {code:'BX-39',en:'Shelter Drake',zh:'飛龍庇護',ratchet:'7-80',bit:'GP',type:'bal',series:'BX',note:'動畫名：護城龍神'},
+  {code:'BX-44',en:'Tricera Press',zh:'三角強襲',ratchet:'M-85',bit:'BS',type:'atk',series:'BX'},
+  {code:'BX-45',en:'Samurai Calibur',zh:'武士魂斬',ratchet:'6-70',bit:'M',type:'bal',series:'BX'},
+  {code:'BX-49',en:'Dran Strike',zh:'翔龍突擊',ratchet:'4-50',bit:'FF',type:'atk',series:'BX'},
+  {code:'UX-01',en:'Dran Buster',zh:'蒼龍爆刃',ratchet:'1-60',bit:'A',type:'atk',series:'UX'},
+  {code:'UX-02',en:'Hells Hammer',zh:'惡魔戰槌',ratchet:'3-70',bit:'H',type:'atk',series:'UX'},
+  {code:'UX-03',en:'Wizard Rod',zh:'魔導神杖',ratchet:'5-70',bit:'DB',type:'def',series:'UX'},
+  {code:'UX-05',en:'Shinobi Shadow',zh:'忍者闇影',ratchet:'1-80',bit:'MN',type:'def',series:'UX'},
+  {code:'UX-06',en:'Leon Crest',zh:'雄獅巔峰',ratchet:'7-60',bit:'GN',type:'def',series:'UX'},
+  {code:'UX-07',en:'Phoenix Rudder',zh:'鳳凰炎舵',ratchet:'9-70',bit:'G',type:'bal',series:'UX'},
+  {code:'UX-08',en:'Silver Wolf',zh:'霜輝銀狼',ratchet:'3-80',bit:'FB',type:'def',series:'UX'},
+  {code:'UX-09',en:'Samurai Saber',zh:'武士星劍',ratchet:'2-70',bit:'L',type:'bal',series:'UX'},
+  {code:'UX-10',en:'Knight Mail',zh:'騎士圓甲',ratchet:'3-85',bit:'BS',type:'def',series:'UX'},
+  {code:'UX-11',en:'Impact Drake',zh:'衝擊龍神',ratchet:'9-60',bit:'LR',type:'atk',series:'UX'},
+  {code:'UX-12',en:'Ghost Circle',zh:'幽靈元魂',ratchet:'0-80',bit:'GB',type:'def',series:'UX'},
+  {code:'UX-13',en:'Golem Rock',zh:'魔像奇岩',ratchet:'1-60',bit:'UN',type:'def',series:'UX'},
+  {code:'UX-14',en:'Scorpio Spear',zh:'天蠍長矛',ratchet:'0-70',bit:'Z',type:'atk',series:'UX'},
+  {code:'UX-15',en:'Shark Scale',zh:'鮫鯊狂鱗',ratchet:'4-50',bit:'UF',type:'atk',series:'UX'},
+  {code:'UX-16',en:'Clock Mirage',zh:'時鐘幻象',ratchet:'9-65',bit:'B',type:'def',series:'UX'},
+  {code:'UX-17',en:'Meteor Dragoon',zh:'隕星龍騎士',ratchet:'3-70',bit:'J',type:'atk',series:'UX'},
+  {code:'UX-18',en:'Mummy Curse',zh:'古屍詛咒',ratchet:'7-55',bit:'W',type:'bal',series:'UX'},
+  {code:'CX-01',en:'Dran Brave',zh:'蒼龍勇氣',ratchet:'S6-60',bit:'V',type:'atk',series:'CX'},
+  {code:'CX-02',en:'Wizard Arc',zh:'魔導至尊',ratchet:'R4-55',bit:'LO',type:'def',series:'CX'},
+  {code:'CX-03',en:'Perseus Dark',zh:'英仙幽冥',ratchet:'B6-80',bit:'W',type:'def',series:'CX'},
+  {code:'CX-05',en:'Hells Reaper',zh:'惡魔獵魂',ratchet:'T4-70',bit:'K',type:'atk',series:'CX'},
+  {code:'CX-06',en:'Fox Brush',zh:'極狐九尾',ratchet:'J9-70',bit:'GR',type:'atk',series:'CX'},
+  {code:'CX-07',en:'Pegasus Blast',zh:'天馬爆擊',ratchet:'ATr',bit:'Tr',type:'atk',series:'CX'},
+  {code:'CX-08',en:'Cerberus Flame',zh:'魔犬烈焰',ratchet:'W5-80',bit:'WB',type:'bal',series:'CX'},
+  {code:'CX-09',en:'Sol Eclipse',zh:'焰神滅世',ratchet:'D5-70',bit:'TK',type:'bal',series:'CX'},
+  {code:'CX-10',en:'Wolf Hunt',zh:'銀狼狩獵',ratchet:'F0-60',bit:'DB',type:'def',series:'CX'},
+  {code:'CX-11',en:'Emperor Might',zh:'帝王威能',ratchet:'H Deck',bit:'Op',type:'atk',series:'CX'},
+  {code:'CX-13',en:'Dragon King Strike',zh:'龍王閃擊',ratchet:'BK 1-50',bit:'I',type:'atk',series:'CX'},
+  {code:'CX-14',en:'Knight Fortress',zh:'騎士堡壘',ratchet:'GV 8-70',bit:'UN',type:'def',series:'CX'},
+  {code:'CX-15',en:'Hells Fury',zh:'邪神狂怒',ratchet:'FE 4-55',bit:'Y',type:'atk',series:'CX'},
+  {code:'CX-16',en:'Dragon King Strike Starter',zh:'龍王閃擊（入門盤組）',ratchet:'含入門盤',bit:'I',type:'atk',series:'CX'},
+  {code:'CX-17',en:'Unicorn Triangle',zh:'獨角獸三角',ratchet:'PO 3-60',bit:'GU',type:'bal',series:'CX'},
+];
+
+const RATCHETS=[
+  {src:'BX-01',name:'3-60',detail:'3齒・6mm'},
+  {src:'BX-02',name:'4-60',detail:'4齒・6mm'},
+  {src:'BX-03',name:'4-80',detail:'4齒・8mm'},
+  {src:'BX-04',name:'3-80',detail:'3齒・8mm'},
+  {src:'BX-21',name:'5-60',detail:'5齒・6mm'},
+  {src:'BX-23',name:'9-60 ⭐',detail:'9齒・6mm・熱門'},
+  {src:'BX-36',name:'5-80',detail:'5齒・8mm'},
+  {src:'BX-38',name:'4-70',detail:'4齒・7mm'},
+  {src:'BX-39',name:'7-80',detail:'7齒・8mm'},
+  {src:'BX-44',name:'M-85',detail:'特殊型・8.5mm'},
+  {src:'BX-45',name:'6-70',detail:'6齒・7mm'},
+  {src:'UX-01',name:'1-60 ⭐',detail:'1齒・6mm・熱門'},
+  {src:'UX-02',name:'3-70',detail:'3齒・7mm'},
+  {src:'UX-03',name:'5-70',detail:'5齒・7mm'},
+  {src:'UX-05',name:'1-80',detail:'1齒・8mm'},
+  {src:'UX-06',name:'7-60 ⭐',detail:'7齒・6mm・熱門'},
+  {src:'UX-07',name:'9-70',detail:'9齒・7mm'},
+  {src:'UX-08',name:'3-80',detail:'3齒・8mm'},
+  {src:'UX-09',name:'2-70',detail:'2齒・7mm'},
+  {src:'UX-10',name:'3-85',detail:'3齒・8.5mm'},
+  {src:'UX-11',name:'9-60',detail:'9齒・6mm（LR版）'},
+  {src:'UX-12',name:'0-80',detail:'0齒・8mm'},
+  {src:'UX-14',name:'0-70',detail:'0齒・7mm'},
+  {src:'UX-15',name:'4-50 ⭐',detail:'4齒・5mm・超低重心'},
+  {src:'UX-16',name:'9-65',detail:'9齒・6.5mm'},
+  {src:'CX-13',name:'1-50',detail:'1齒・5mm・超低'},
+  {src:'CX-14',name:'8-70 ⭐',detail:'8齒・7mm・熱門'},
+];
+
+const TC={
+  atk:{label:'攻擊型',bg:'rgba(216,90,48,.2)',tc:'#E07A56',icon:'⚔️',sbg:'rgba(216,90,48,.15)'},
+  def:{label:'防禦/持久',bg:'rgba(29,158,117,.2)',tc:'#5DCEA3',icon:'🛡️',sbg:'rgba(29,158,117,.1)'},
+  bal:{label:'平衡型',bg:'rgba(186,117,23,.2)',tc:'#D4973B',icon:'⚖️',sbg:'rgba(186,117,23,.1)'},
+};
+
+// Render blades
+function renderBlades(filter){
+  const el=document.getElementById('blade-list');
+  el.innerHTML=DB.filter(b=>filter==='all'||b.series===filter).map(b=>{
+    const t=TC[b.type];
+    const note=b.note?`<div class="blade-note">${b.note}</div>`:'';
+    return`<div class="blade-card">
+      <div class="blade-code">${b.code}</div>
+      <div class="blade-name">${b.zh}</div>
+      <div class="blade-parts">${b.en} · ${b.ratchet} · ${b.bit}</div>
+      ${note}
+      <span class="blade-type ${b.type==='atk'?'ta':b.type==='def'?'td':'tbl'}">${t.label}</span>
+    </div>`;
+  }).join('');
+}
+renderBlades('all');
+
+// Render ratchets
+document.getElementById('ratchet-list').innerHTML=RATCHETS.map(r=>`
+  <div class="ratchet-card">
+    <div class="ratchet-code">${r.src}</div>
+    <div class="ratchet-name">${r.name}</div>
+    <div class="ratchet-detail">${r.detail}</div>
+  </div>`).join('');
+
+function filterBlade(s,btn){
+  document.querySelectorAll('.fbt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBlades(s);
+}
+
+let team=JSON.parse(localStorage.getItem('bxTeamFinal')||'[]');
+let sel=null;
+
+function go(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  ['home','basics','buy','parts','packs','myteam'].forEach((p,i)=>{
+    if(p===id)document.querySelectorAll('.nb')[i].classList.add('active');
+  });
+  if(id==='myteam')renderTeam();
+}
+
+function showTab(page,id,btn){
+  const pg=document.getElementById('page-'+page);
+  pg.querySelectorAll('.tabpg').forEach(p=>p.classList.remove('active'));
+  pg.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(page+'-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function searchBey(q){
+  const dd=document.getElementById('search-dd');
+  if(!q){dd.classList.remove('show');return;}
+  const ql=q.toLowerCase();
+  const res=DB.filter(b=>b.code.toLowerCase().includes(ql)||b.en.toLowerCase().includes(ql)||b.zh.includes(q)||(b.note&&b.note.includes(q))).slice(0,10);
+  if(!res.length){dd.classList.remove('show');return;}
+  dd.innerHTML=res.map(b=>`<div class="dd-item" onclick="selectBey('${b.code}')">
+    <span class="dd-code">${b.code}</span>
+    <div class="dd-name">${b.zh} <span style="color:var(--text2);font-weight:400;font-size:11px">${b.en}</span></div>
+    <div class="dd-sub">${b.ratchet} · ${b.bit}${b.note?' · '+b.note:''}</div>
+  </div>`).join('');
+  dd.classList.add('show');
+}
+
+function selectBey(code){
+  sel=DB.find(b=>b.code===code);
+  document.getElementById('bey-search').value=`${sel.code} · ${sel.zh}`;
+  document.getElementById('search-dd').classList.remove('show');
+  const t=TC[sel.type];
+  document.getElementById('p-name').textContent=`${sel.zh}（${sel.en}）`;
+  document.getElementById('p-code').textContent=sel.code;
+  document.getElementById('p-ratchet').textContent=sel.ratchet;
+  document.getElementById('p-bit').textContent=sel.bit;
+  const tb=document.getElementById('p-tbadge');
+  tb.textContent=t.label;
+  tb.className='blade-type '+(sel.type==='atk'?'ta':sel.type==='def'?'td':'tbl');
+  document.getElementById('add-btn').textContent='+ 加入我的戰隊';
+  document.getElementById('add-btn').disabled=false;
+  document.getElementById('preview').classList.add('show');
+}
+
+function addSelected(){
+  if(!sel)return;
+  team.push({...sel,id:Date.now()});
+  localStorage.setItem('bxTeamFinal',JSON.stringify(team));
+  document.getElementById('add-btn').textContent='✓ 已加入';
+  document.getElementById('add-btn').disabled=true;
+  renderTeam();
+}
+
+function delBey(id){
+  team=team.filter(b=>b.id!==id);
+  localStorage.setItem('bxTeamFinal',JSON.stringify(team));
+  renderTeam();
+}
+
+function renderTeam(){
+  const list=document.getElementById('bey-list');
+  const empty=document.getElementById('team-empty');
+  const stats=document.getElementById('team-stats');
+  if(!team.length){
+    list.innerHTML='';empty.style.display='block';stats.style.display='none';return;
+  }
+  empty.style.display='none';stats.style.display='grid';
+  document.getElementById('tc').textContent=team.length;
+  document.getElementById('ac').textContent=team.filter(b=>b.type==='atk').length;
+  document.getElementById('dc').textContent=team.filter(b=>b.type!=='atk').length;
+  list.innerHTML=team.map(b=>{
+    const t=TC[b.type]||TC.bal;
+    return`<div class="team-item">
+      <div class="team-avatar" style="background:${t.sbg}">${t.icon}</div>
+      <div class="team-info">
+        <div class="team-name">${b.zh} <span style="color:var(--text2);font-size:11px;font-weight:400">${b.en}</span></div>
+        <div class="team-parts">${b.code} · ${b.ratchet} · ${b.bit}</div>
+      </div>
+      <span class="team-badge" style="background:${t.bg};color:${t.tc}">${t.label}</span>
+      <button class="del-btn" onclick="delBey(${b.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+renderTeam();
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-wrap')&&!e.target.closest('.dropdown'))
+    document.getElementById('search-dd').classList.remove('show');
+});
+</script>
+</body>
+</html>
